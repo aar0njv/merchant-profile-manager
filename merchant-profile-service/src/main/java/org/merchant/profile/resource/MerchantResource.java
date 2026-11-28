@@ -14,7 +14,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 
-@Path("/merchants")
+@Path("/api/v1/merchants")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class MerchantResource {
