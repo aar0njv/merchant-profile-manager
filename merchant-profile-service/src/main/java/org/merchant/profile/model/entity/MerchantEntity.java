@@ -39,7 +39,7 @@ public class MerchantEntity {
     @Column(name="email", nullable=false, unique=true, length=254)
     private String email;
 
-    @Column(name="phone", nullable=false, length=15)
+    @Column(name="phone", nullable=false, length=20)
     private String phone;
 
     @Column(name = "address_line1", nullable = false, length = 200)

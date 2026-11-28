@@ -16,6 +16,5 @@ public final class MerchantQueries {
     public static final Sort DEFAULT_SORT = Sort.by("createdAt").descending()
                                                 .and("id").ascending();
 
-    private MerchantQueries() {
-    }
+    private MerchantQueries() {}
 }
