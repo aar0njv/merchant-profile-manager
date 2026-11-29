@@ -74,7 +74,7 @@ public class MerchantEntity {
     @Column(name = "version", nullable = false)
     private long version;
 
-    protected MerchantEntity() {}
+    public MerchantEntity() {}
 
     @PrePersist
     void onCreate() {
