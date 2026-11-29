@@ -190,7 +190,6 @@ Every `4xx` and `5xx` error returns `Content-Type: application/problem+json` usi
 
 ```java
 public record ErrorResponse(
-    String type,
     String title,
     int status,
     String detail,
@@ -212,7 +211,6 @@ public record ErrorResponse(
 **1. `400 Bad Request` — Validation Failure (all invalid fields returned together)**
 ```json
 {
-  "type": "https://api.merchant-profile.internal/problems/validation-error",
   "title": "Validation Failed",
   "status": 400,
   "detail": "One or more request fields failed validation",
@@ -233,7 +231,6 @@ public record ErrorResponse(
 **2. `400 Bad Request` — Invalid Parameter / Malformed JSON (`errors` is `[]` or omitted)**
 ```json
 {
-  "type": "https://api.merchant-profile.internal/problems/bad-request",
   "title": "Bad Request",
   "status": 400,
   "detail": "Invalid UUID format for merchant id: 'abc'",
@@ -245,7 +242,6 @@ public record ErrorResponse(
 **3. `404 Not Found` — Unknown Merchant**
 ```json
 {
-  "type": "https://api.merchant-profile.internal/problems/merchant-not-found",
   "title": "Merchant Not Found",
   "status": 404,
   "detail": "No merchant exists with id 7f3c9a10-4b2e-4f8a-9c1d-2a3b4c5d6e7f",
@@ -257,7 +253,6 @@ public record ErrorResponse(
 **4. `409 Conflict` — Duplicate Email or Optimistic Lock Failure**
 ```json
 {
-  "type": "https://api.merchant-profile.internal/problems/conflict",
   "title": "Conflict",
   "status": 409,
   "detail": "A merchant with email finance@sunrisegrocers.in already exists",
@@ -270,7 +265,6 @@ public record ErrorResponse(
 **5. `500 Internal Server Error` — Unexpected Failure (No Stack Trace)**
 ```json
 {
-  "type": "https://api.merchant-profile.internal/problems/internal-error",
   "title": "Internal Server Error",
   "status": 500,
   "detail": "An unexpected error occurred. Please try again later.",
