@@ -1,17 +1,22 @@
 
 package org.merchant.profile.resource;
 
-import org.merchant.profile.model.Merchant;
-import org.merchant.profile.model.MerchantRequest;
 import org.merchant.profile.model.enums.MerchantStatus;
 import org.merchant.profile.service.MerchantService;
+import org.merchant.profile.model.dto.CreateMerchantRequest;
+import org.merchant.profile.model.dto.MerchantResponse;
+import org.merchant.profile.model.dto.PageResponse;
+import org.merchant.profile.model.dto.UpdateMerchantRequest;
 
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.UriInfo;
+
 import jakarta.validation.Valid;
 
-import java.util.List;
+import java.net.URI;
 import java.util.UUID;
 
 @Path("/api/v1/merchants")
@@ -25,51 +30,66 @@ public class MerchantResource {
         this.merchantService = merchantService;
     }
 
+    private MerchantStatus parseStatus(String statusParam) {
+        if (statusParam == null || statusParam.isBlank()) {
+            return null;
+        }
+        try {
+            return MerchantStatus.valueOf(statusParam.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid merchant status: '" + statusParam + "'");
+        }
+    }
+
+    private UUID parseUuid(String id) {
+        try {
+            return UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid UUID format for merchant id: '" + id + "'");
+        }
+    }
+
     @GET
-    public List<Merchant> getAllMerchants() {
-        return merchantService.getAllMerchants();
+    public Response listMerchants(
+            @QueryParam("status") String statusParam,
+            @QueryParam("page") Integer page,
+            @QueryParam("size") Integer size
+    ) {
+        MerchantStatus status = parseStatus(statusParam);
+        PageResponse<MerchantResponse> response = merchantService.listMerchants(status, page, size);
+        return Response.ok(response).build();
     }
 
     @GET
     @Path("/{id}")
-    public Response getMerchantById(@PathParam("id") String id) {
-        Merchant merchant = merchantService.getMerchantById(id);
+    public Response getMerchantById(@PathParam("id") String idParam) {
+        UUID id = parseUuid(idParam);
+        MerchantResponse merchant = merchantService.getMerchantById(id);
         return Response.ok(merchant).build();
     }
 
     @POST
-    public Response createMerchant(@Valid MerchantRequest request) {
-        String id = (request.id() == null || request.id().isBlank()) ? UUID.randomUUID().toString() : request.id();
-        Merchant createdMerchant = merchantService.createMerchant(id, request.name(), request.email());
-        return Response.status(Response.Status.CREATED).entity(createdMerchant).build();
+    public Response createMerchant(@Valid CreateMerchantRequest request, @Context UriInfo uriInfo) {
+        MerchantResponse created = merchantService.createMerchant(request);
+        URI location = uriInfo.getAbsolutePathBuilder()
+                .path(created.id().toString())
+                .build();
+        return Response.created(location).entity(created).build();
     }
 
-    @PUT
+     @PUT
     @Path("/{id}")
-    public Response updateMerchant(@PathParam("id") String id, @Valid MerchantRequest request) {
-        Merchant updatedMerchant = merchantService.updateMerchant(id, request.name(), request.email(), request.status());
-        return Response.ok(updatedMerchant).build();
+    public Response updateMerchant(@PathParam("id") String idParam, @Valid UpdateMerchantRequest request) {
+        UUID id = parseUuid(idParam);
+        MerchantResponse updated = merchantService.updateMerchant(id, request);
+        return Response.ok(updated).build();
     }
 
     @DELETE
     @Path("/{id}")
-    public Response deleteMerchant(@PathParam("id") String id) {
-        Merchant deletedMerchant = merchantService.deleteMerchant(id);
-        return Response.ok(deletedMerchant).build();
-    }
-
-    @DELETE
-    public Response deleteAllMerchants() {
-        merchantService.deleteAllMerchants();
+    public Response deleteMerchant(@PathParam("id") String idParam) {
+        UUID id = parseUuid(idParam);
+        merchantService.deleteMerchant(id);
         return Response.noContent().build();
     }
-
-    @GET
-    @Path("/{id}/status")
-    public Response getMerchantStatus(@PathParam("id") String id) {
-        MerchantStatus status = merchantService.getMerchantStatus(id);
-        return Response.ok(new StatusResponse(status)).build();
-    }
-
-    public record StatusResponse(MerchantStatus status) {}
 }

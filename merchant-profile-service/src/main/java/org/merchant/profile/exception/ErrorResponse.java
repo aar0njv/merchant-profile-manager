@@ -1,16 +1,17 @@
 
-
-
 package org.merchant.profile.exception;
-import java.time.Instant;
+
+import java.util.List;
 
 public record ErrorResponse(
-    int status,
-    String title,
-    String detail,
-    Instant timestamp
+        String title,
+        int status,
+        String detail,
+        String instance,
+        List<ValidationError> errors
 ) {
-        public ErrorResponse(int status, String title, String detail) {
-            this(status, title, detail, Instant.now());
-        }
+    public record ValidationError(
+            String field,
+            String message
+    ) {}
 }
