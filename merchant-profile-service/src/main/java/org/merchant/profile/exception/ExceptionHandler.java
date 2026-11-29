@@ -16,12 +16,7 @@ public class ExceptionHandler {
     private static final Logger LOG = Logger.getLogger(ExceptionHandler.class);
     private static final String PROBLEM_JSON = "application/problem+json";
 
-    private static final String TYPE_BAD_REQUEST = "BAD_REQUEST";
-    private static final String TYPE_NOT_FOUND = "MERCHANT NOT FOUND";
-    private static final String TYPE_CONFLICT = "CONFLICT";
-    private static final String TYPE_INTERNAL = "INTERNAL SERVER ERROR";
-
-    private Response problem(Response.Status status, String type, String title, String detail, UriInfo uriInfo) {
+    private Response problem(Response.Status status, String title, String detail, UriInfo uriInfo) {
         ErrorResponse body = new ErrorResponse(
                 title,
                 status.getStatusCode(),
@@ -37,33 +32,33 @@ public class ExceptionHandler {
 
     @ServerExceptionMapper
     public Response handleNotFound(MerchantNotFoundException e, UriInfo uriInfo) {
-        return problem(Response.Status.NOT_FOUND, TYPE_NOT_FOUND, "Merchant Not Found", e.getMessage(), uriInfo);
+        return problem(Response.Status.NOT_FOUND, "MERCHANT NOT FOUND", e.getMessage(), uriInfo);
     }
 
     @ServerExceptionMapper
     public Response handleDuplicate(DuplicateMerchantException e, UriInfo uriInfo) {
-        return problem(Response.Status.CONFLICT, TYPE_CONFLICT, "Conflict", e.getMessage(), uriInfo);
+        return problem(Response.Status.CONFLICT, "CONFLICT", e.getMessage(), uriInfo);
     }
 
     @ServerExceptionMapper
     public Response handleConflictState(IllegalStateException e, UriInfo uriInfo) {
-        return problem(Response.Status.CONFLICT, TYPE_CONFLICT, "Conflict", e.getMessage(), uriInfo);
+        return problem(Response.Status.CONFLICT, "CONFLICT", e.getMessage(), uriInfo);
     }
 
     @ServerExceptionMapper
     public Response handleOptimisticLock(OptimisticLockException e, UriInfo uriInfo) {
-        return problem(Response.Status.CONFLICT, TYPE_CONFLICT, "Conflict",
+        return problem(Response.Status.CONFLICT, "CONFLICT",
                 "Merchant was modified by another request. Please fetch the latest version and retry.", uriInfo);
     }
 
     @ServerExceptionMapper
     public Response handleBadRequest(IllegalArgumentException e, UriInfo uriInfo) {
-        return problem(Response.Status.BAD_REQUEST, TYPE_BAD_REQUEST, "Bad Request", e.getMessage(), uriInfo);
+        return problem(Response.Status.BAD_REQUEST, "BAD REQUEST", e.getMessage(), uriInfo);
     }
 
     @ServerExceptionMapper
     public Response handleJsonError(JsonProcessingException e, UriInfo uriInfo) {
-        return problem(Response.Status.BAD_REQUEST, TYPE_BAD_REQUEST, "Bad Request",
+        return problem(Response.Status.BAD_REQUEST, "BAD REQUEST",
                 "Malformed JSON request or invalid field value", uriInfo);
     }
 
@@ -71,8 +66,7 @@ public class ExceptionHandler {
     public Response handleWebApplicationException(WebApplicationException e, UriInfo uriInfo) {
         int statusCode = e.getResponse().getStatus();
         Response.Status status = Response.Status.fromStatusCode(statusCode);
-        String title = (status != null) ? status.getReasonPhrase() : "Request Error";
-        String type = (statusCode == 404) ? TYPE_NOT_FOUND : TYPE_BAD_REQUEST;
+        String title = (status != null) ? status.getReasonPhrase() : "REQUEST ERROR";
         return Response.status(statusCode)
                 .type(PROBLEM_JSON)
                 .entity(new ErrorResponse(title, statusCode, e.getMessage(), uriInfo.getRequestUri().getPath(), List.of()))
@@ -82,7 +76,7 @@ public class ExceptionHandler {
     @ServerExceptionMapper
     public Response handleGenericException(Exception e, UriInfo uriInfo) {
         LOG.errorf(e, "Unhandled exception on path %s", uriInfo.getRequestUri().getPath());
-        return problem(Response.Status.INTERNAL_SERVER_ERROR, TYPE_INTERNAL, "Internal Server Error",
+        return problem(Response.Status.INTERNAL_SERVER_ERROR, "INTERNAL SERVER ERROR",
                 "An unexpected error occurred. Please try again later.", uriInfo);
     }
 }
