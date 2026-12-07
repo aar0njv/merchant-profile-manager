@@ -43,3 +43,40 @@ build-job:
     paths:
       - merchant-profile-service/target/quarkus-app/
     expire_in: 1 week
+
+docker-push:
+  stage: push
+  image: docker:latest
+  retry: 2
+  
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+  services:
+    - docker:24.0.5-dind
+
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+
+  tags:
+    - merchant
+    - docker
+  
+  before_script:
+    - cd merchant-profile-service
+    - export DOCKER_BUILD_KIT=1
+    - echo "Logging into Docker Hub..."
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+  script:
+    - |
+        echo "------------------------------------------------------"
+        echo ">>>>> building and pushing Docker Image <<<<<"
+        echo "------------------------------------------------------"
+    
+    - docker build --build-arg JAR_FILE=target/quarkus-app/quarkus-run.jar -t $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA -t $DOCKERHUB_USERNAME/merchant-profile-service:latest .
+    - docker push $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKERHUB_USERNAME/merchant-profile-service:latest
+    - echo " Image pushed to Docker Hub - $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA"
