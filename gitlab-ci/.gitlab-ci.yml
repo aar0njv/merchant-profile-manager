@@ -1,0 +1,45 @@
+stages:
+  - test
+  - build
+  - push
+
+default:
+  tags:
+    - merchant
+    - docker
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+test-job:
+  stage: test
+  image: maven:3.9.9-eclipse-temurin-21
+
+  services:
+    - name: postgres:17
+      alias: postgres
+  
+  variables:
+    POSTGRES_DB: $DB_NAME
+    POSTGRES_USER: $DB_USER
+    POSTGRES_PASSWORD: $DB_PASSWORD
+    QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/$DB_NAME
+    QUARKUS_DATASOURCE_USERNAME: $DB_USER
+    QUARKUS_DATASOURCE_PASSWORD: $DB_PASSWORD
+  
+  script:
+    - cd merchant-profile-service
+    - mvn test -B
+
+build-job:
+  stage: build
+  image: maven:3.9.9-eclipse-temurin-21
+  
+  script:
+    - cd merchant-profile-service
+    - mvn package -DskipTests -B
+  
+  artifacts:
+    paths:
+      - merchant-profile-service/target/quarkus-app/
+    expire_in: 1 week

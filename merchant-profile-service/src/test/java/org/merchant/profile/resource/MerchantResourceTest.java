@@ -288,12 +288,38 @@ class MerchantResourceTest {
                 .contentType(PROBLEM_JSON);
 
         given()
+                .queryParam("size", 0)
+                .when()
+                .get(BASE_PATH)
+                .then()
+                .statusCode(400)
+                .contentType(PROBLEM_JSON);
+
+        given()
                 .queryParam("size", 101)
                 .when()
                 .get(BASE_PATH)
                 .then()
                 .statusCode(400)
                 .contentType(PROBLEM_JSON);
+    }
+
+    @Test
+    void listMerchants_usesDefaultPaginationAndCaseInsensitiveStatus() {
+        createMerchantAndReturnId("default1@sunrise.in", "Default One");
+        createMerchantAndReturnId("default2@sunrise.in", "Default Two");
+
+        given()
+                .queryParam("status", "pending")
+                .when()
+                .get(BASE_PATH)
+                .then()
+                .statusCode(200)
+                .body("page", equalTo(0))
+                .body("size", equalTo(20))
+                .body("totalElements", equalTo(2))
+                .body("totalPages", equalTo(1))
+                .body("items", hasSize(2));
     }
 
     @Test
@@ -402,6 +428,38 @@ class MerchantResourceTest {
     }
 
     @Test
+    void updateMerchant_unknownUuid_returns404() {
+        String unknownId = UUID.randomUUID().toString();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(validUpdatePayload("missing@sunrise.in", "Missing Shop", 0))
+                .when()
+                .put(BASE_PATH + "/" + unknownId)
+                .then()
+                .statusCode(404)
+                .contentType(PROBLEM_JSON)
+                .body("title", equalTo("MERCHANT NOT FOUND"))
+                .body("status", equalTo(404))
+                .body("instance", equalTo(BASE_PATH + "/" + unknownId));
+    }
+
+    @Test
+    void updateMerchant_invalidUuid_returns400() {
+        given()
+                .contentType(ContentType.JSON)
+                .body(validUpdatePayload("badid@sunrise.in", "Bad Id Shop", 0))
+                .when()
+                .put(BASE_PATH + "/abc")
+                .then()
+                .statusCode(400)
+                .contentType(PROBLEM_JSON)
+                .body("title", equalTo("BAD REQUEST"))
+                .body("status", equalTo(400))
+                .body("instance", equalTo(BASE_PATH + "/abc"));
+    }
+
+    @Test
     void deleteMerchant_unknownUuid_returns404() {
         given()
                 .when()
@@ -410,5 +468,18 @@ class MerchantResourceTest {
                 .statusCode(404)
                 .contentType(PROBLEM_JSON)
                 .body("title", equalTo("MERCHANT NOT FOUND"));
+    }
+
+    @Test
+    void deleteMerchant_invalidUuid_returns400() {
+        given()
+                .when()
+                .delete(BASE_PATH + "/abc")
+                .then()
+                .statusCode(400)
+                .contentType(PROBLEM_JSON)
+                .body("title", equalTo("BAD REQUEST"))
+                .body("status", equalTo(400))
+                .body("instance", equalTo(BASE_PATH + "/abc"));
     }
 }
