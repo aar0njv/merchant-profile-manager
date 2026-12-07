@@ -7,6 +7,13 @@ default:
   tags:
     - merchant
     - docker
+  
+  cache:
+    key:
+      files:
+        - merchant-profile-service/pom.xml
+    paths:
+      - .m2/repository
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
@@ -48,6 +55,7 @@ docker-push:
   stage: push
   image: docker:latest
   retry: 2
+  cache: []
   
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -76,7 +84,12 @@ docker-push:
         echo ">>>>> building and pushing Docker Image <<<<<"
         echo "------------------------------------------------------"
     
-    - docker build --build-arg JAR_FILE=target/quarkus-app/quarkus-run.jar -t $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA -t $DOCKERHUB_USERNAME/merchant-profile-service:latest .
+    - docker pull $DOCKERHUB_USERNAME/merchant-profile-service:latest || true
+    - - docker build -f $DOCKERFILE_PATH -t $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA -t $DOCKERHUB_USERNAME/merchant-profile-service:latest .
     - docker push $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA
     - docker push $DOCKERHUB_USERNAME/merchant-profile-service:latest
+  
+  after_script:
     - echo " Image pushed to Docker Hub - $DOCKERHUB_USERNAME/merchant-profile-service:$CI_COMMIT_SHORT_SHA"
+    - echo "Logging out from Docker Hub..."
+    - docker logout
