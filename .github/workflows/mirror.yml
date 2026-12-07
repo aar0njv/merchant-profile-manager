@@ -1,19 +1,27 @@
 
 name: Mirror to GitLab
+
 on:
   push:
-    branches: ['*']
-    tags: ['*']
+    branches:
+      - '**'
+    tags:
+      - '**'
+
+  workflow_dispatch:
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Push to GitLab
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
-          git push --mirror https://oauth2:${GITLAB_TOKEN}@https://gitlab.com/aar0njv-projects/merchant_manager.git
+          git push --mirror \
+            https://oauth2:${GITLAB_TOKEN}@gitlab.com/aar0njv-projects/merchant_manager.git
