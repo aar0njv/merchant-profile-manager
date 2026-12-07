@@ -24,4 +24,6 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           git push --mirror \
-            https://oauth2:${GITLAB_TOKEN}@gitlab.com/aar0njv-projects/merchant_manager.git
+            https://oauth2:${GITLAB_TOKEN}@gitlab.com/aar0njv-projects/merchant_manager.git \
+            '+refs/heads/*:refs/heads/*' \
+            '+refs/tags/*:refs/tags/*'
