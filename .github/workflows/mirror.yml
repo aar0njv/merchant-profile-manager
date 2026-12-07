@@ -18,16 +18,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout GitHub Repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Push to GitLab
-        env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-        run:
-          git remote set-head origin -d 2>/dev/null || true
-          git push --prune \
-            "https://oauth2:${GITLAB_TOKEN}@gitlab.com/aar0njv-projects/merchant_manager.git" \
-            "+refs/remotes/origin/*:refs/heads/*" \
-            "+refs/tags/*:refs/tags/*"
+      - name: Configure GitLab remote
+        run: |
+          git remote add gitlab https://oauth2:${{ secrets.GITLAB_TOKEN }}@gitlab.com/aar0njv-projects/merchant_manager.git
+
+      - name: Fetch all branches
+        run: |
+          git fetch origin '+refs/heads/*:refs/heads/*'
+
+      - name: Push branches to GitLab
+        run: |
+          git push --prune --force gitlab '+refs/remotes/origin/*:refs/heads/*'
+
+      - name: Push tags to GitLab
+        run: |
+          git push --force gitlab --tags
