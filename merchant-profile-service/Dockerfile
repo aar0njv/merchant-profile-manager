@@ -1,5 +1,5 @@
 
-FROM eclipse-temurin:21-jdk-jammy AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 
 # base image doesnt have uzip, which is require to unzip distribution mentioned in mvn-wrapper.properties
@@ -17,8 +17,7 @@ RUN ./mvnw package -DskipTests
 
 
 
-FROM eclipse-temurin:21-jre-jammy AS run
-
+FROM eclipse-temurin:21-jre AS run
 WORKDIR /deployments
 
 RUN groupadd -r appuser && useradd -r -g appuser appuser
