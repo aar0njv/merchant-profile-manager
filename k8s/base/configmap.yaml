@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: merchant-config
+  namespace: merchant
+data:
+  QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/merchant_db
+  MERCHANT_PAGINATION_DEFAULT_SIZE: "20"
+  MERCHANT_PAGINATION_MAX_SIZE: "100
