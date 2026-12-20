@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: merchant-profile-service
+  namespace: merchant
+
+spec:
+  selector:
+    app: merchant-profile-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: merchant-profile-service
+  namespace: merchant
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: merchant-profile-service
+  
+  template:
+    metadata:
+      labels:
+        app: merchant-profile-service
+    spec:
+      containers:
+        - name: app
+          image: aar0njv/merchant-profile-service:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: merchant-config
+          env:
+            - name: QUARKUS_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: merchant-db-secret
+                  key: POSTGRES_USER
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: merchant-db-secret
+                  key: POSTGRES_PASSWORD
+          
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 768Mi }
