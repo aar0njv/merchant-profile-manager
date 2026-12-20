@@ -3,6 +3,11 @@ stages:
   - build
   - push
 
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: never
+
 default:
   tags:
     - merchant
@@ -56,9 +61,6 @@ docker-push:
   image: docker:latest
   retry: 2
   cache: []
-  
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
   services:
     - docker:24.0.5-dind
