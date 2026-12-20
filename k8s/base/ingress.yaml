@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: merchant-profile-ingress
+  namespace: merchant
+
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: merchant-profile-manager.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: merchant-profile-service
+                port:
+                  number: 8080
